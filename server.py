@@ -124,5 +124,63 @@ def eliminar_producto(clave):
         flash(f'Error al eliminar producto: {str(e)}', 'danger')
     return redirect(url_for('productos'))
 
+# --- FASE 5: CRUD DE USUARIOS ---
+
+@app.route('/usuarios')
+@login_required
+def usuarios():
+    try:
+        lista_usuarios = usuario_dao.consultar()
+        return render_template('usuarios.html', usuarios=lista_usuarios, usuario_editar=None)
+    except Exception as e:
+        return render_template('errorbd.html', error=str(e))
+
+@app.route('/usuarios/guardar', methods=['POST'])
+@login_required
+def guardar_usuario():
+    nickname = request.form.get('nickname', '').strip()
+    nombre = request.form.get('nombre', '').strip()
+    password = request.form.get('password', '').strip()
+    accion = request.form.get('accion', 'insertar')
+
+    try:
+        if accion == 'modificar':
+            aviso = usuario_dao.modificar(nickname, password, nombre)
+            if nickname == session.get('usuario'):
+                session['nombre'] = nombre
+        else:
+            aviso = usuario_dao.insertar(nickname, password, nombre)
+        flash(aviso, 'success')
+    except Exception as e:
+        flash(f'Error al guardar usuario: {str(e)}', 'danger')
+
+    return redirect(url_for('usuarios'))
+
+@app.route('/usuarios/editar/<nickname>')
+@login_required
+def editar_usuario(nickname):
+    try:
+        lista_usuarios = usuario_dao.consultar()
+        usuario_editar = usuario_dao.buscar(nickname)
+        if not usuario_editar:
+            flash('No se encontró el usuario solicitado.', 'warning')
+            return redirect(url_for('usuarios'))
+        return render_template('usuarios.html', usuarios=lista_usuarios, usuario_editar=usuario_editar)
+    except Exception as e:
+        return render_template('errorbd.html', error=str(e))
+
+@app.route('/usuarios/eliminar/<nickname>', methods=['POST'])
+@login_required
+def eliminar_usuario(nickname):
+    if nickname == session.get('usuario'):
+        flash('No puedes eliminar tu propio usuario con sesión activa.', 'warning')
+        return redirect(url_for('usuarios'))
+    try:
+        aviso = usuario_dao.eliminar(nickname)
+        flash(aviso, 'info')
+    except Exception as e:
+        flash(f'Error al eliminar usuario: {str(e)}', 'danger')
+    return redirect(url_for('usuarios'))
+
 if __name__ == '__main__':
     app.run(debug=True)

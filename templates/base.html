@@ -27,12 +27,18 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url_for('productos') }}">Productos</a>
                     </li>
+                    {% if session.get('usuario') %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('usuarios') }}">Usuarios</a>
+                    </li>
+                    {% endif %}
                 </ul>
-                <div class="d-flex align-items-center">
-                    {% if session.get('nickname') %}
-                        <span class="navbar-text text-light me-3">
-                            Hola, <strong>{{ session.get('nombre', session['nickname']) }}</strong>
+                <div class="d-flex align-items-center gap-2">
+                    {% if session.get('usuario') %}
+                        <span class="navbar-text text-light me-2">
+                            Hola, <strong>{{ session.get('nombre', session['usuario']) }}</strong>
                         </span>
+                        <a href="{{ url_for('menu') }}" class="btn btn-outline-light btn-sm">Menú</a>
                         <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">Cerrar sesión</a>
                     {% else %}
                         <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm">Iniciar sesión</a>

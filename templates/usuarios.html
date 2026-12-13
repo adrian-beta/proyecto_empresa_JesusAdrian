@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Administración de Usuarios</h2>
+    <a href="{{ url_for('menu') }}" class="btn btn-outline-secondary btn-sm">Volver al Menú</a>
+</div>
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Formulario -->
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    {{ 'Modificar Usuario' if usuario_editar else 'Nuevo Usuario' }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('guardar_usuario') }}">
+                    <input type="hidden" name="accion" value="{{ 'modificar' if usuario_editar else 'insertar' }}">
+
+                    <div class="mb-3">
+                        <label for="nickname" class="form-label">Usuario (Nickname)</label>
+                        <input type="text" class="form-control" id="nickname" name="nickname"
+                               required
+                               value="{{ usuario_editar.nickname if usuario_editar else '' }}"
+                               {{ 'readonly' if usuario_editar else '' }}>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="nombre" class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre"
+                               required
+                               value="{{ usuario_editar.nombre if usuario_editar else '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input type="password" class="form-control" id="password" name="password"
+                               required
+                               value="{{ usuario_editar.password if usuario_editar else '' }}">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-{{ 'warning' if usuario_editar else 'primary' }}">
+                            {{ 'Actualizar Usuario' if usuario_editar else 'Guardar Usuario' }}
+                        </button>
+                        {% if usuario_editar %}
+                            <a href="{{ url_for('usuarios') }}" class="btn btn-outline-secondary">Cancelar Edición</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Tabla de Usuarios -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Usuario</th>
+                                <th>Nombre</th>
+                                <th>Contraseña</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in usuarios %}
+                            <tr>
+                                <td><strong>{{ u.nickname }}</strong></td>
+                                <td>{{ u.nombre }}</td>
+                                <td>••••••</td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="{{ url_for('editar_usuario', nickname=u.nickname) }}"
+                                           class="btn btn-sm btn-outline-warning">Editar</a>
+                                        {% if u.nickname != session.usuario %}
+                                        <form method="POST" action="{{ url_for('eliminar_usuario', nickname=u.nickname) }}"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar al usuario {{ u.nickname }}?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">No hay usuarios registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
