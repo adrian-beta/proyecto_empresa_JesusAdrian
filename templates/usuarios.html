@@ -60,6 +60,21 @@
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-body">
+                <!-- Buscador de Usuarios -->
+                <form method="GET" action="{{ url_for('usuarios') }}" class="row g-2 mb-3">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control form-control-sm" name="q"
+                               placeholder="Buscar por usuario o nombre..."
+                               value="{{ busqueda or '' }}">
+                    </div>
+                    <div class="col-md-3 d-flex gap-1">
+                        <button type="submit" class="btn btn-sm btn-dark w-100">Buscar</button>
+                        {% if busqueda %}
+                            <a href="{{ url_for('usuarios') }}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+                        {% endif %}
+                    </div>
+                </form>
+
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead class="table-dark">
@@ -91,7 +106,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No hay usuarios registrados.</td>
+                                <td colspan="4" class="text-center text-muted py-4">No se encontraron usuarios con esos criterios.</td>
                             </tr>
                             {% endfor %}
                         </tbody>

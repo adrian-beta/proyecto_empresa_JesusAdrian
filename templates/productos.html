@@ -8,6 +8,34 @@
     <a href="{{ url_for('menu') }}" class="btn btn-outline-secondary btn-sm">Volver al Menú</a>
 </div>
 
+<!-- Tarjetas de Resumen -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-primary shadow-sm">
+            <div class="card-body py-2">
+                <small class="text-muted">Total de Productos</small>
+                <h4 class="mb-0 text-primary">{{ total_productos }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success shadow-sm">
+            <div class="card-body py-2">
+                <small class="text-muted">Valor del Inventario</small>
+                <h4 class="mb-0 text-success">${{ "{:,.2f}".format(valor_inventario) }}</h4>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning shadow-sm">
+            <div class="card-body py-2">
+                <small class="text-muted">Stock Bajo (&le; 5 unidades)</small>
+                <h4 class="mb-0 text-warning">{{ stock_bajo }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-4">
     <!-- Columna Izquierda: Formulario -->
     <div class="col-md-4">
@@ -74,6 +102,27 @@
     <div class="col-md-8">
         <div class="card shadow-sm">
             <div class="card-body">
+                <!-- Buscador y Filtro -->
+                <form method="GET" action="{{ url_for('productos') }}" class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <input type="text" class="form-control form-control-sm" name="q"
+                               placeholder="Buscar por clave, descripción o unidad..."
+                               value="{{ busqueda or '' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="stock" class="form-select form-select-sm">
+                            <option value="" {{ 'selected' if not filtro_stock }}>Todos los productos</option>
+                            <option value="bajo" {{ 'selected' if filtro_stock == 'bajo' }}>Solo stock bajo (&le; 5)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-1">
+                        <button type="submit" class="btn btn-sm btn-dark w-100">Filtrar</button>
+                        {% if busqueda or filtro_stock %}
+                            <a href="{{ url_for('productos') }}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+                        {% endif %}
+                    </div>
+                </form>
+
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead class="table-dark">
@@ -93,7 +142,13 @@
                                 <td>{{ p.descripcion }}</td>
                                 <td>{{ p.unidad }}</td>
                                 <td class="text-end">${{ "{:,.2f}".format(p.precio) }}</td>
-                                <td class="text-center">{{ p.existencia }}</td>
+                                <td class="text-center">
+                                    {% if p.existencia <= 5 %}
+                                        <span class="badge bg-warning text-dark">{{ p.existencia }}</span>
+                                    {% else %}
+                                        {{ p.existencia }}
+                                    {% endif %}
+                                </td>
                                 <td class="text-center">
                                     <div class="d-flex justify-content-center gap-1">
                                         <a href="{{ url_for('editar_producto', clave=p.clave) }}"
@@ -107,7 +162,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">No hay productos registrados.</td>
+                                <td colspan="6" class="text-center text-muted py-4">No se encontraron productos con esos criterios.</td>
                             </tr>
                             {% endfor %}
                         </tbody>

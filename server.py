@@ -69,14 +69,43 @@ def logout():
 def menu():
     return render_template('menu.html')
 
-# --- FASE 4: CRUD DE PRODUCTOS ---
+# --- FASE 4 Y 6: CRUD, BÚSQUEDA Y RESUMEN DE PRODUCTOS ---
+
+def _calcular_resumen_productos(lista):
+    total_productos = len(lista)
+    valor_inventario = sum(p['precio'] * p['existencia'] for p in lista)
+    stock_bajo = sum(1 for p in lista if p['existencia'] <= 5)
+    return total_productos, valor_inventario, stock_bajo
 
 @app.route('/productos')
 @login_required
 def productos():
+    busqueda = request.args.get('q', '').strip().lower()
+    filtro_stock = request.args.get('stock', '')
     try:
         lista_productos = producto_dao.consultar()
-        return render_template('productos.html', productos=lista_productos, producto_editar=None)
+        total_productos, valor_inventario, stock_bajo = _calcular_resumen_productos(lista_productos)
+
+        if busqueda:
+            lista_productos = [
+                p for p in lista_productos
+                if busqueda in p['clave'].lower()
+                or busqueda in p['descripcion'].lower()
+                or busqueda in p['unidad'].lower()
+            ]
+        if filtro_stock == 'bajo':
+            lista_productos = [p for p in lista_productos if p['existencia'] <= 5]
+
+        return render_template(
+            'productos.html',
+            productos=lista_productos,
+            producto_editar=None,
+            busqueda=request.args.get('q', ''),
+            filtro_stock=filtro_stock,
+            total_productos=total_productos,
+            valor_inventario=valor_inventario,
+            stock_bajo=stock_bajo
+        )
     except Exception as e:
         return render_template('errorbd.html', error=str(e))
 
@@ -106,11 +135,21 @@ def guardar_producto():
 def editar_producto(clave):
     try:
         lista_productos = producto_dao.consultar()
+        total_productos, valor_inventario, stock_bajo = _calcular_resumen_productos(lista_productos)
         producto_editar = producto_dao.buscar(clave)
         if not producto_editar:
             flash('No se encontró el producto solicitado.', 'warning')
             return redirect(url_for('productos'))
-        return render_template('productos.html', productos=lista_productos, producto_editar=producto_editar)
+        return render_template(
+            'productos.html',
+            productos=lista_productos,
+            producto_editar=producto_editar,
+            busqueda='',
+            filtro_stock='',
+            total_productos=total_productos,
+            valor_inventario=valor_inventario,
+            stock_bajo=stock_bajo
+        )
     except Exception as e:
         return render_template('errorbd.html', error=str(e))
 
@@ -124,14 +163,25 @@ def eliminar_producto(clave):
         flash(f'Error al eliminar producto: {str(e)}', 'danger')
     return redirect(url_for('productos'))
 
-# --- FASE 5: CRUD DE USUARIOS ---
+# --- FASE 5 Y 6: CRUD Y BÚSQUEDA DE USUARIOS ---
 
 @app.route('/usuarios')
 @login_required
 def usuarios():
+    busqueda = request.args.get('q', '').strip().lower()
     try:
         lista_usuarios = usuario_dao.consultar()
-        return render_template('usuarios.html', usuarios=lista_usuarios, usuario_editar=None)
+        if busqueda:
+            lista_usuarios = [
+                u for u in lista_usuarios
+                if busqueda in u['nickname'].lower() or busqueda in u['nombre'].lower()
+            ]
+        return render_template(
+            'usuarios.html',
+            usuarios=lista_usuarios,
+            usuario_editar=None,
+            busqueda=request.args.get('q', '')
+        )
     except Exception as e:
         return render_template('errorbd.html', error=str(e))
 
@@ -165,7 +215,12 @@ def editar_usuario(nickname):
         if not usuario_editar:
             flash('No se encontró el usuario solicitado.', 'warning')
             return redirect(url_for('usuarios'))
-        return render_template('usuarios.html', usuarios=lista_usuarios, usuario_editar=usuario_editar)
+        return render_template(
+            'usuarios.html',
+            usuarios=lista_usuarios,
+            usuario_editar=usuario_editar,
+            busqueda=''
+        )
     except Exception as e:
         return render_template('errorbd.html', error=str(e))
 
