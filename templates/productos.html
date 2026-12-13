@@ -1,10 +1,120 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
-{% block title %}Productos - Mi Empresa{% endblock %}
+{% block title %}Gestión de Productos{% endblock %}
 
 {% block content %}
-<h2>Catálogo de Productos</h2>
-<div class="alert alert-info" role="alert">
-    Aquí se mostrará la tabla de productos en la Fase 4.
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Inventario de Productos</h2>
+    <a href="{{ url_for('menu') }}" class="btn btn-outline-secondary btn-sm">Volver al Menú</a>
+</div>
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Formulario -->
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">
+                    {{ 'Modificar Producto' if producto_editar else 'Nuevo Producto' }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('guardar_producto') }}">
+                    <input type="hidden" name="accion" value="{{ 'modificar' if producto_editar else 'insertar' }}">
+
+                    <div class="mb-3">
+                        <label for="clave" class="form-label">Clave</label>
+                        <input type="text" class="form-control" id="clave" name="clave"
+                               maxlength="6" required
+                               value="{{ producto_editar.clave if producto_editar else '' }}"
+                               {{ 'readonly' if producto_editar else '' }}>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="descripcion" class="form-label">Descripción</label>
+                        <input type="text" class="form-control" id="descripcion" name="descripcion"
+                               required
+                               value="{{ producto_editar.descripcion if producto_editar else '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="unidad" class="form-label">Unidad</label>
+                        <input type="text" class="form-control" id="unidad" name="unidad"
+                               maxlength="10" required placeholder="Ej. Pieza, Caja"
+                               value="{{ producto_editar.unidad if producto_editar else '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="precio" class="form-label">Precio ($)</label>
+                        <input type="number" step="0.01" min="0" class="form-control" id="precio" name="precio"
+                               required
+                               value="{{ producto_editar.precio if producto_editar else '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="existencia" class="form-label">Existencia</label>
+                        <input type="number" min="0" class="form-control" id="existencia" name="existencia"
+                               required
+                               value="{{ producto_editar.existencia if producto_editar else '' }}">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-{{ 'warning' if producto_editar else 'primary' }}">
+                            {{ 'Actualizar Producto' if producto_editar else 'Guardar Producto' }}
+                        </button>
+                        {% if producto_editar %}
+                            <a href="{{ url_for('productos') }}" class="btn btn-outline-secondary">Cancelar Edición</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Tabla de Productos -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Clave</th>
+                                <th>Descripción</th>
+                                <th>Unidad</th>
+                                <th class="text-end">Precio</th>
+                                <th class="text-center">Existencia</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in productos %}
+                            <tr>
+                                <td><strong>{{ p.clave }}</strong></td>
+                                <td>{{ p.descripcion }}</td>
+                                <td>{{ p.unidad }}</td>
+                                <td class="text-end">${{ "{:,.2f}".format(p.precio) }}</td>
+                                <td class="text-center">{{ p.existencia }}</td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-1">
+                                        <a href="{{ url_for('editar_producto', clave=p.clave) }}"
+                                           class="btn btn-sm btn-outline-warning">Editar</a>
+                                        <form method="POST" action="{{ url_for('eliminar_producto', clave=p.clave) }}"
+                                              onsubmit="return confirm('¿Seguro que deseas eliminar el producto {{ p.clave }}?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No hay productos registrados.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
