@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Menú Principal{% endblock %}
+
+{% block content %}
+<div class="p-4 bg-light rounded-3 border">
+    <h2>Bienvenido, {{ session.nombre }}</h2>
+    <p class="lead">Has iniciado sesión como <strong>{{ session.usuario }}</strong>.</p>
+    <hr>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('productos') }}" class="btn btn-primary">Gestionar Productos</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">Cerrar Sesión</a>
+    </div>
+</div>
+{% endblock %}
