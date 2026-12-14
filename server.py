@@ -237,5 +237,15 @@ def eliminar_usuario(nickname):
         flash(f'Error al eliminar usuario: {str(e)}', 'danger')
     return redirect(url_for('usuarios'))
 
+# --- FASE 7: MANEJO DE ERRORES GLOBALES ---
+
+@app.errorhandler(404)
+def pagina_no_encontrada(e):
+    return render_template('404.html'), 404
+
+@app.errorhandler(500)
+def error_interno(e):
+    return render_template('errorbd.html', error=str(e)), 500
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=os.getenv('FLASK_DEBUG', 'True').lower() == 'true')

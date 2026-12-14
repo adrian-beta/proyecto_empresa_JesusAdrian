@@ -1,13 +1,17 @@
 {% extends 'base.html' %}
 
-{% block title %}Error de Base de Datos - Mi Empresa{% endblock %}
+{% block title %}Error del Sistema - Mi Empresa{% endblock %}
 
 {% block content %}
-<div class="alert alert-danger" role="alert">
-    <h4 class="alert-heading">Error de Conexión</h4>
-    <p>No fue posible conectarse con la base de datos PostgreSQL.</p>
+<div class="alert alert-danger shadow-sm" role="alert">
+    <h4 class="alert-heading">Error de Conexión o del Sistema</h4>
+    <p>No fue posible completar la operación con la base de datos PostgreSQL.</p>
     <hr>
     <p class="mb-0">Verifica que el servidor esté encendido e intenta de nuevo.</p>
+    {% if error %}
+        <hr>
+        <p class="mb-0 small font-monospace">Detalle técnico: {{ error }}</p>
+    {% endif %}
 </div>
 <a href="{{ url_for('index') }}" class="btn btn-secondary">Volver al inicio</a>
 {% endblock %}

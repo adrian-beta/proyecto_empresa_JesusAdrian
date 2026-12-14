@@ -24,7 +24,7 @@
                     <div class="mb-3">
                         <label for="nickname" class="form-label">Usuario (Nickname)</label>
                         <input type="text" class="form-control" id="nickname" name="nickname"
-                               required
+                               maxlength="15" required
                                value="{{ usuario_editar.nickname if usuario_editar else '' }}"
                                {{ 'readonly' if usuario_editar else '' }}>
                     </div>
@@ -32,14 +32,14 @@
                     <div class="mb-3">
                         <label for="nombre" class="form-label">Nombre Completo</label>
                         <input type="text" class="form-control" id="nombre" name="nombre"
-                               required
+                               maxlength="80" required
                                value="{{ usuario_editar.nombre if usuario_editar else '' }}">
                     </div>
 
                     <div class="mb-3">
                         <label for="password" class="form-label">Contraseña</label>
                         <input type="password" class="form-control" id="password" name="password"
-                               required
+                               maxlength="10" required
                                value="{{ usuario_editar.password if usuario_editar else '' }}">
                     </div>
 
@@ -96,12 +96,36 @@
                                         <a href="{{ url_for('editar_usuario', nickname=u.nickname) }}"
                                            class="btn btn-sm btn-outline-warning">Editar</a>
                                         {% if u.nickname != session.usuario %}
-                                        <form method="POST" action="{{ url_for('eliminar_usuario', nickname=u.nickname) }}"
-                                              onsubmit="return confirm('¿Seguro que deseas eliminar al usuario {{ u.nickname }}?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEliminarUser{{ u.nickname }}">
+                                            Eliminar
+                                        </button>
                                         {% endif %}
                                     </div>
+
+                                    {% if u.nickname != session.usuario %}
+                                    <!-- Modal de Confirmación Bootstrap -->
+                                    <div class="modal fade" id="modalEliminarUser{{ u.nickname }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content text-start">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p class="mb-0">¿Eliminar al usuario <strong>{{ u.nombre }}</strong> (<code>{{ u.nickname }}</code>)?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                                    <form method="POST" action="{{ url_for('eliminar_usuario', nickname=u.nickname) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% else %}

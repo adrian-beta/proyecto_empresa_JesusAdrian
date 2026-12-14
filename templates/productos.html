@@ -60,7 +60,7 @@
                     <div class="mb-3">
                         <label for="descripcion" class="form-label">Descripción</label>
                         <input type="text" class="form-control" id="descripcion" name="descripcion"
-                               required
+                               maxlength="80" required
                                value="{{ producto_editar.descripcion if producto_editar else '' }}">
                     </div>
 
@@ -153,10 +153,32 @@
                                     <div class="d-flex justify-content-center gap-1">
                                         <a href="{{ url_for('editar_producto', clave=p.clave) }}"
                                            class="btn btn-sm btn-outline-warning">Editar</a>
-                                        <form method="POST" action="{{ url_for('eliminar_producto', clave=p.clave) }}"
-                                              onsubmit="return confirm('¿Seguro que deseas eliminar el producto {{ p.clave }}?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEliminarProd{{ p.clave }}">
+                                            Eliminar
+                                        </button>
+                                    </div>
+
+                                    <!-- Modal de Confirmación Bootstrap -->
+                                    <div class="modal fade" id="modalEliminarProd{{ p.clave }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content text-start">
+                                                <div class="modal-header bg-danger text-white">
+                                                    <h5 class="modal-title">Confirmar Eliminación</h5>
+                                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p class="mb-0">¿Eliminar el producto <strong>{{ p.descripcion }}</strong> (Clave: <code>{{ p.clave }}</code>)?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                                                    <form method="POST" action="{{ url_for('eliminar_producto', clave=p.clave) }}">
+                                                        <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
